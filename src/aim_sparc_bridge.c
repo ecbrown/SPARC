@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 Eric Brown */
 /**
  * @file    aim_sparc_bridge.c
  * @brief   Direct in-process libaim 0.0.1 ISO C17 bridge for SPARC real-space grids.

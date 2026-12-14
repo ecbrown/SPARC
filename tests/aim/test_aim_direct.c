@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 Eric Brown */
 /**
  * @file    test_aim_direct.c
  * @brief   Offline unit test for SPARC optional AIM_DIRECT libaim 0.0.1 C17 bridge.

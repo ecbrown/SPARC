@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 Eric Brown */
 /**
  * @file    aim_wfx.c
  * @brief   Standalone AIM-WFX-3.0 / PGA-WFX-2.0 real-space wavefunction/field exporter

@@ -1,3 +1,4 @@
+/* Copyright (C) 2026 Eric Brown */
 /**
  * @file    aim_sparc_bridge.h
  * @brief   Optional direct in-process libaim 0.0.1 C17 bridge (AIM_DIRECT=0 by default) for SPARC.
