@@ -26,6 +26,8 @@ USE_PLUMED    = 0
 USE_AIM_WFX   = 1
 # Canonical 14-group AIM HDF5 (aimh5 1.0.0, libver V110) exporter (enabled by default)
 USE_AIM_H5    = 1
+# Optional direct in-process libaim 0.0.1 C17 bridge (OFF by default)
+AIM_DIRECT    = 0
 # Set MARCH to tune the build for a CPU architecture, e.g. MARCH = cascadelake (or native when building on the
 # compute-node type that will run SPARC). Leave empty for a portable generic x86-64 build.
 # Note: a binary built for a newer CPU than the run nodes may stop with "Illegal instruction".
@@ -151,6 +153,14 @@ CPPFLAGS += -DUSE_AIM_H5
 LDLIBS   += -lhdf5 -lpthread
 endif
 
+ifeq ($(AIM_DIRECT), 1)
+CPPFLAGS += -DUSE_AIM_DIRECT -Iaim/
+ifeq ($(USE_AIM_H5), 1)
+CPPFLAGS += -DAIM_HAVE_HDF5=1
+endif
+LDLIBS   += -lpthread -lm
+endif
+
 # for old Intel compiler, use -qopenmp instead of -fopenmp. ICC 17 and later also accepts -fopenmp. 
 CFLAGS = -Wall -Wextra -std=gnu99 -O3 -fopenmp
 ifneq ($(MARCH),)
@@ -193,6 +203,7 @@ OBJSC = main.o initialization.o readfiles.o atomdata.o parallelization.o relax.o
         plumed/plumed_sparc.o \
         aim_wfx.o \
         aim_h5.o \
+        aim_sparc_bridge.o \
         highT/xc/finiteTempXC.o \
         highT/ff/yukawa.o \
         highT/sq3/sq3.o
@@ -219,6 +230,12 @@ all: sparc
 # Note the implicit rule to compile '.c' files into '.o' files is
 # %.o : %.c
 # 	$(CC) -c $(CFLAGS) $(CPPFLAGS) $< -o $@
+
+ifeq ($(AIM_DIRECT), 1)
+OBJSC += aim/aim.o
+aim/aim.o: aim/aim.c aim/aim.h
+	$(CC) -std=c17 -O3 -ffp-contract=off -Iaim/ $(if $(filter 1,$(USE_AIM_H5)),-DAIM_HAVE_HDF5=1) -c $< -o $@
+endif
 
 sparc: $(OBJSC)
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $(LIBBASE) $^ $(LDLIBS) $(PLUMED_DRV_LIBS) $(PLUMED_RPATH)

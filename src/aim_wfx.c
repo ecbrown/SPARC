@@ -18,6 +18,7 @@
 
 #include "aim_wfx.h"
 #include "aim_h5.h"
+#include "aim_sparc_bridge.h"
 #include "initialization.h"
 #include "parallelization.h"
 #include "tools.h"
@@ -567,16 +568,15 @@ void sparc_aim_post_run_export(SPARC_OBJ *pSPARC) {
     MPI_Comm_rank(MPI_COMM_WORLD, &world_rank);
 
     const char *env_dir = getenv("SPARC_AIM_EXPORT_DIR");
+    const char *env_direct = getenv("SPARC_AIM_DIRECT");
     int do_env = (env_dir && *env_dir) ? 1 : 0;
     int do_wfx = pSPARC->PrintAimWfxFlag || do_env;
     int do_h5 = pSPARC->PrintAimH5Flag || do_env;
-    int do_direct = pSPARC->AimDirectFlag;
+    int do_direct = pSPARC->AimDirectFlag || (env_direct && *env_direct && atoi(env_direct) != 0);
     MPI_Bcast(&do_env, 1, MPI_INT, 0, MPI_COMM_WORLD);
     MPI_Bcast(&do_wfx, 1, MPI_INT, 0, MPI_COMM_WORLD);
     MPI_Bcast(&do_h5, 1, MPI_INT, 0, MPI_COMM_WORLD);
     MPI_Bcast(&do_direct, 1, MPI_INT, 0, MPI_COMM_WORLD);
-    (void)do_h5;
-    (void)do_direct;
 
     if (!do_wfx && !do_h5 && !do_direct) return;
 
@@ -801,6 +801,31 @@ void sparc_aim_post_run_export(SPARC_OBJ *pSPARC) {
                             NULL, NULL, NULL, is_md, step_idx, time_au);
                     }
                 }
+            }
+
+            if (do_direct) {
+                double origin[3] = {pSPARC->CyclixFlag ? pSPARC->xin : 0.0, 0.0, 0.0};
+                if (pSPARC->cell_typ != 0) {
+                    nonCart2Cart_coord(pSPARC, &origin[0], &origin[1], &origin[2]);
+                }
+                int32_t ncps = 0, euler = 0, nbrc[4] = {0, 0, 0, 0}, nbas = 0;
+                double sumN = 0.0, cres = 0.0;
+                double *bN = (double *)calloc((size_t)pSPARC->n_atom, sizeof(double));
+                double *bq = (double *)calloc((size_t)pSPARC->n_atom, sizeof(double));
+                if (bN && bq) {
+                    int32_t drc = sparc_aim_run_direct(
+                        pSPARC->Nx, pSPARC->Ny, pSPARC->Nz, bcs, spacing3, origin,
+                        pSPARC->gradT, rho_tot, pSPARC->n_atom, atom_xyz,
+                        pSPARC->AimDirectCpFloor, 0,
+                        &ncps, &euler, nbrc, &nbas, bN, bq, &sumN, &cres);
+                    if (drc == 0 && pSPARC->Verbosity > 0) {
+                        printf("AIM_DIRECT: CPs=%d (%d,%d,%d,%d chi=%d) basins=%d sum_N=%.8f residual=%.3e\n",
+                               (int)ncps, (int)nbrc[0], (int)nbrc[1], (int)nbrc[2], (int)nbrc[3],
+                               (int)euler, (int)nbas, sumN, cres);
+                    }
+                }
+                free(bN);
+                free(bq);
             }
         }
 
