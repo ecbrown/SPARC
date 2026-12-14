@@ -17,6 +17,7 @@
 #include <unistd.h>
 
 #include "aim_wfx.h"
+#include "aim_h5.h"
 #include "initialization.h"
 #include "parallelization.h"
 #include "tools.h"
@@ -715,6 +716,8 @@ void sparc_aim_post_run_export(SPARC_OBJ *pSPARC) {
                     lat9[3 * row + col] = pSPARC->LatUVec[3 * row + col] * sc;
                 }
             }
+            double cell_len3[3] = {pSPARC->range_x, pSPARC->range_y, pSPARC->range_z};
+            int32_t is_spinor = (pSPARC->Nspinor_eig > 1) ? 1 : 0;
 
             int is_md = (pSPARC->MDFlag == 1) ? 1 : 0;
             int32_t step_idx = is_md ? (int32_t)pSPARC->MDCount : (int32_t)pSPARC->elecgs_Count;
@@ -749,9 +752,30 @@ void sparc_aim_post_run_export(SPARC_OBJ *pSPARC) {
                     NULL, NULL, NULL, is_md, step_idx, time_au);
             }
 
+            if (pSPARC->PrintAimH5Flag) {
+                char out_h5[1024];
+                if (pSPARC->suffixNum > 0) {
+                    snprintf(out_h5, sizeof(out_h5), "%s_%02d.aim.h5",
+                             pSPARC->filename_out, pSPARC->suffixNum);
+                } else {
+                    snprintf(out_h5, sizeof(out_h5), "%s.aim.h5", pSPARC->filename_out);
+                }
+                (void)sparc_aim_write_h5_file(
+                    out_h5, title_buf, model_desc, pSPARC->XC,
+                    pSPARC->n_atom, atom_names, z_atom, z_val, atom_xyz,
+                    n_elec, n_alpha, n_beta, mult, pSPARC->Etot, pSPARC->Efermi,
+                    pSPARC->BC, bcs, pSPARC->cell_typ, pSPARC->order,
+                    pSPARC->Nx, pSPARC->Ny, pSPARC->Nz,
+                    spacing3, pSPARC->dV, lat9, cell_len3, Nd, mesh_xyz, mesh_w,
+                    rho_tot, rho_up, rho_dn, rho_core,
+                    is_spinor, pSPARC->Nspin, pSPARC->Nkpts_sym, pSPARC->Nstates,
+                    NULL, NULL, NULL, is_md, step_idx, time_au);
+            }
+
             if (do_env && env_dir && *env_dir) {
                 if (sparc_aim_mkdir_p(env_dir) == 0) {
                     char env_wfx[2048];
+                    char env_h5[2048];
                     const char *tag = is_md ? "md" : "scf";
                     if (snprintf(env_wfx, sizeof(env_wfx), "%s/%s_%s.aim.wfx", env_dir, prefix, tag) < (int)sizeof(env_wfx)) {
                         (void)sparc_aim_write_wfx_file(
@@ -762,6 +786,18 @@ void sparc_aim_post_run_export(SPARC_OBJ *pSPARC) {
                             spacing3, pSPARC->dV, lat9, Nd, mesh_xyz, mesh_w,
                             rho_tot, rho_up, rho_dn, rho_core,
                             pSPARC->Nspin, pSPARC->Nkpts_sym, pSPARC->Nstates,
+                            NULL, NULL, NULL, is_md, step_idx, time_au);
+                    }
+                    if (snprintf(env_h5, sizeof(env_h5), "%s/%s_%s.aim.h5", env_dir, prefix, tag) < (int)sizeof(env_h5)) {
+                        (void)sparc_aim_write_h5_file(
+                            env_h5, title_buf, model_desc, pSPARC->XC,
+                            pSPARC->n_atom, atom_names, z_atom, z_val, atom_xyz,
+                            n_elec, n_alpha, n_beta, mult, pSPARC->Etot, pSPARC->Efermi,
+                            pSPARC->BC, bcs, pSPARC->cell_typ, pSPARC->order,
+                            pSPARC->Nx, pSPARC->Ny, pSPARC->Nz,
+                            spacing3, pSPARC->dV, lat9, cell_len3, Nd, mesh_xyz, mesh_w,
+                            rho_tot, rho_up, rho_dn, rho_core,
+                            is_spinor, pSPARC->Nspin, pSPARC->Nkpts_sym, pSPARC->Nstates,
                             NULL, NULL, NULL, is_md, step_idx, time_au);
                     }
                 }
