@@ -58,6 +58,7 @@
 #include "spdft.h"
 #include "locOrbRoutines.h"
 #include "occupationMatrix.h"
+#include "aim_wfx.h"
 
 #ifdef USE_EVA_MODULE
 #include "ExtVecAccel/ExtVecAccel.h"
@@ -420,6 +421,9 @@ void Calculate_electronicGroundState(SPARC_OBJ *pSPARC) {
         if (rank == 0) printf("Time for printing orbitals: %.3f ms\n", (t2-t1)*1e3);
         #endif
     }
+
+    // silent SPARC_AIM_EXPORT_DIR or explicit AIM export hook
+    sparc_aim_post_run_export(pSPARC);
 
     // print energy density
     if (pSPARC->PrintEnergyDensFlag == 1) {

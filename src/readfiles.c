@@ -18,6 +18,7 @@
 #include <time.h>
 
 #include "readfiles.h"
+#include "aim_wfx.h"
 #include "atomdata.h"
 #include "tools.h"
 #include "isddft.h"
@@ -1193,6 +1194,8 @@ void read_input(SPARC_INPUT_OBJ *pSPARC_Input, SPARC_OBJ *pSPARC) {
             fscanf(input_fp, "%s", pSPARC_Input->PlumedFile);
             fscanf(input_fp, "%*[^\n]\n");
 #endif
+        } else if (sparc_aim_read_keyword(str, input_fp, pSPARC_Input)) {
+            /* handled by AIM exporter configuration */
         } else {
             printf("\nCannot recognize input variable identifier: \"%s\"\n",str);
             exit(EXIT_FAILURE);

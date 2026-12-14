@@ -47,6 +47,7 @@
 #include "occupationMatrix.h"
 #include "spdft.h"
 #include "sq3.h"
+#include "aim_wfx.h"
 
 #ifdef USE_SOCKET
 #include "driver.h" // socker driver functions
@@ -353,6 +354,7 @@ void Initialize(SPARC_OBJ *pSPARC, int argc, char *argv[]) {
 #endif
 
     MPI_Type_free(&SPARC_INPUT_MPI); // free the new MPI datatype
+    sparc_aim_bcast_input(&SPARC_Input);
 
 #ifdef DEBUG
     t2 = MPI_Wtime();
@@ -979,6 +981,9 @@ void set_defaults(SPARC_INPUT_OBJ *pSPARC_Input, SPARC_OBJ *pSPARC) {
 
     /* Default Energy density option */
     pSPARC_Input->PrintEnergyDensFlag = 0;
+
+    /* Default AIM exporter options */
+    sparc_aim_init_defaults(pSPARC_Input);
 
     /* Default parameter for cyclix */
     pSPARC_Input->twist = 0.0;
@@ -1737,6 +1742,7 @@ void SPARC_copy_input(SPARC_OBJ *pSPARC, SPARC_INPUT_OBJ *pSPARC_Input) {
     pSPARC->PlumedFlag = pSPARC_Input->PlumedFlag;
     pSPARC->PlumedHandle = NULL;
     strncpy(pSPARC->PlumedFile, pSPARC_Input->PlumedFile, sizeof(pSPARC->PlumedFile));
+    sparc_aim_copy_input(pSPARC, pSPARC_Input);
 
     /* Socket interface section
      TODO: should we move the socket to a later section?

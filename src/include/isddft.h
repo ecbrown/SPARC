@@ -1323,6 +1323,13 @@ typedef struct _SPARC_OBJ{
     char PlumedLogFilename[L_STRING];
     void *PlumedHandle; /* rank 0: malloc'd plumed object (see plumed_sparc.c); other ranks: NULL */
 
+    /* AIM exporter options */
+    int PrintAimWfxFlag;
+    int PrintAimH5Flag;
+    int AimDirectFlag;
+    double AimDirectCpFloor;
+    char AimExportPrefix[L_STRING];
+
    /* Socket interface
       Please keep this section as the last block in SPARC_OBJ definition,
       add new features before this block.
@@ -1699,6 +1706,13 @@ typedef struct _SPARC_INPUT_OBJ{
     /* PLUMED (optional; used when built with -DUSE_PLUMED) */
     int PlumedFlag;
     char PlumedFile[L_STRING];
+
+    /* AIM exporter options */
+    int PrintAimWfxFlag;
+    int PrintAimH5Flag;
+    int AimDirectFlag;
+    double AimDirectCpFloor;
+    char AimExportPrefix[L_STRING];
 
     /* Socket interface
        Please keep the socket interface as the last block in the SPARC_INPUT_OBJ

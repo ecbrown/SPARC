@@ -21,6 +21,9 @@ USE_SOCKET    = 0
 # Set USE_PLUMED = 1 to compile with PLUMED (C API / colvars integration)
 # Set USE_PLUMED = 0 to disable
 USE_PLUMED    = 0
+
+# AIM-WFX-3.0 standalone exporter (pure ISO C, enabled by default)
+USE_AIM_WFX   = 1
 # Set MARCH to tune the build for a CPU architecture, e.g. MARCH = cascadelake (or native when building on the
 # compute-node type that will run SPARC). Leave empty for a portable generic x86-64 build.
 # Note: a binary built for a newer CPU than the run nodes may stop with "Illegal instruction".
@@ -137,6 +140,10 @@ ifeq ($(USE_PLUMED), 1)
     CPPFLAGS += -DUSE_PLUMED -Iplumed/ -I$(PLUMED_ROOT)/include/plumed/wrapper
 endif
 
+ifeq ($(USE_AIM_WFX), 1)
+CPPFLAGS += -DUSE_AIM_WFX
+endif
+
 # for old Intel compiler, use -qopenmp instead of -fopenmp. ICC 17 and later also accepts -fopenmp. 
 CFLAGS = -Wall -Wextra -std=gnu99 -O3 -fopenmp
 ifneq ($(MARCH),)
@@ -177,6 +184,7 @@ OBJSC = main.o initialization.o readfiles.o atomdata.o parallelization.o relax.o
         xc/hubbard/hubbardInitialization.o xc/hubbard/locOrbRoutines.o xc/hubbard/occupationMatrix.o \
         xc/hubbard/hubbardForce.o xc/hubbard/hubbardStress.o xc/hubbard/hubbardPressure.o \
         plumed/plumed_sparc.o \
+        aim_wfx.o \
         highT/xc/finiteTempXC.o \
         highT/ff/yukawa.o \
         highT/sq3/sq3.o
